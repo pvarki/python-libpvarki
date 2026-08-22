@@ -1,13 +1,10 @@
 on:
   workflow_dispatch:  # Allow manual triggering
   pull_request:
-  push:
-    branches:
-      - main
 
 jobs:
   versiontag:
-    runs-on: arc-runner-set
+    runs-on: ubuntu-latest
     if: github.ref != 'refs/heads/main'
     steps:
       - uses: actions/checkout@v5
@@ -19,7 +16,8 @@ jobs:
           diff /tmp/main_version.txt /tmp/version.txt && exit 1 || exit 0
 
   lint:
-    runs-on: arc-runner-set
+    runs-on: ubuntu-latest
+    if: github.ref != 'refs/heads/main'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5

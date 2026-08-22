@@ -4,6 +4,7 @@ from typing import Optional, Tuple
 import ssl
 from pathlib import Path
 import logging
+import functools
 
 from starlette.config import Config
 
@@ -14,6 +15,7 @@ CONFIG = Config()  # not supporting .env files anymore because https://github.co
 # https://github.com/miguelgrinberg/python-socketio/discussions/1040 was very helpful
 
 
+@functools.cache
 def get_ca_context(
     purpose: ssl.Purpose,
     extra_ca_certs_path: Optional[Path] = None,
@@ -32,6 +34,7 @@ def get_ca_context(
     return ssl_ctx
 
 
+@functools.cache
 def get_ssl_context(
     purpose: ssl.Purpose,
     client_cert_paths: Optional[Tuple[Path, Path]] = None,

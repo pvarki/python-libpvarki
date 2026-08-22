@@ -8,7 +8,7 @@ on:
 
 jobs:
   tag_release:
-    runs-on: arc-runner-set
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
@@ -17,7 +17,7 @@ jobs:
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
-          pip install poetry
+          python3 -m pip install poetry
       - name: Parse tag to ENV
         run: |
           echo RELEASE_TAG=$(poetry version --short) >> ${GITHUB_ENV}
@@ -30,7 +30,7 @@ jobs:
           tag_exists_error: false
 
   publish:
-    runs-on: arc-runner-set
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - name: Set up Python 3.11
