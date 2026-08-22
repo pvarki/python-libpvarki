@@ -104,7 +104,10 @@ def sign_and_write_csrfile(
     csrpath: Path,
     digest: str,
 ) -> str:
-    """internal helper to be more DRY, returns the PEM"""
+    """internal helper to be more DRY, returns the PEM
+
+    digest only used for RSA; also must be one of HASHER_MAP keys
+    """
     if isinstance(keypair, ed25519.Ed25519PrivateKey):
         # Algorithm must be None when signing via ed25519 or ed448
         csr = builder.sign(keypair, None)
