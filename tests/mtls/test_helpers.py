@@ -63,33 +63,35 @@ def create_subdirs(datadir: Path) -> Tuple[Path, Path]:
     return privpath, pubpath
 
 
-def test_keypair_create(tmp_path: Path) -> None:
+@pytest.mark.parametrize("ktype", ("RSA", "ED25519"))
+def test_keypair_create(tmp_path: Path, ktype: str) -> None:
     """Test normal create case"""
     privpath, pubpath = create_subdirs(tmp_path)
-    ckp = create_keypair(privpath, pubpath, ksize=1024)  # small key to save time
+    ckp = create_keypair(privpath, pubpath, ktype=ktype, ksize=1024)  # small key to save time
     check_keypair(ckp, privpath, pubpath)
 
 
 @pytest.mark.asyncio
-async def test_keypair_create_async(tmp_path: Path) -> None:
+@pytest.mark.parametrize("ktype", ("RSA", "ED25519"))
+async def test_keypair_create_async(tmp_path: Path, ktype: str) -> None:
     """Test the async wrapper"""
     privpath, pubpath = create_subdirs(tmp_path)
-    ckp = await async_create_keypair(privpath, pubpath, ksize=1024)  # small key to save time
+    ckp = await async_create_keypair(privpath, pubpath, ktype=ktype, ksize=1024)  # small key to save time
     check_keypair(ckp, privpath, pubpath)
 
 
-@pytest_asyncio.fixture
-async def keypair(tmp_path: Path) -> AsyncGenerator[Tuple[KPTYPE, Path, Path], None]:
+@pytest_asyncio.fixture(params=["RSA", "ED25519"])
+async def keypair(tmp_path: Path, request: pytest.FixtureRequest) -> AsyncGenerator[Tuple[KPTYPE, Path, Path], None]:
     """Fixture to create keypair"""
     privpath, pubpath = create_subdirs(tmp_path)
-    ckp = await async_create_keypair(privpath, pubpath, ksize=1024)  # small key to save time
+    ckp = await async_create_keypair(privpath, pubpath, ktype=request.param, ksize=1024)  # small key to save time
     check_keypair(ckp, privpath, pubpath)
     yield ckp, privpath, pubpath
 
 
 def check_csr(pemdata: str, expect_cn: str) -> None:
     """Check the CSR"""
-    assert pemdata.startswith("-----BEGIN CERTIFICATE REQUEST-----\nMII")
+    assert pemdata.startswith("-----BEGIN CERTIFICATE REQUEST-----\n")
     parsed = cryptography.x509.load_pem_x509_csr(pemdata.encode("utf-8"))
     dname = parsed.subject.rfc4514_string()
     LOGGER.debug("dname: {}".format(dname))
