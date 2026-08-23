@@ -1,3 +1,3 @@
 """Common helpers like standard logging init"""
 
-__version__ = "2.3.0"  # NOTE Use `bump2version --config-file patch` to bump versions correctly
+__version__ = "2.4.0"  # NOTE Use `bump2version --config-file patch` to bump versions correctly
