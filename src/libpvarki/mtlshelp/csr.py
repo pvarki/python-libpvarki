@@ -9,12 +9,12 @@ from ipaddress import ip_address
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import rsa, ed25519
+from cryptography.hazmat.primitives.asymmetric import rsa, ed25519, ec
 from cryptography.x509.oid import NameOID
 from cryptography.x509.name import _NAME_TO_NAMEOID
 
 LOGGER = logging.getLogger(__name__)
-KPTYPE = rsa.RSAPrivateKey | ed25519.Ed25519PrivateKey
+KPTYPE = rsa.RSAPrivateKey | ed25519.Ed25519PrivateKey | ec.EllipticCurvePrivateKey
 PUBDIR_MODE = stat.S_IRWXU | stat.S_IRGRP | stat.S_IROTH | stat.S_IXGRP | stat.S_IXOTH
 PRIVDIR_MODE = stat.S_IRWXU
 
@@ -59,6 +59,9 @@ def create_keypair(privkeypath: Path, pubkeypath: Path, ktype: str = "RSA", ksiz
             raise ValueError("Invalid path {}".format(check_path))
         if check_path.exists():
             LOGGER.warning("{} already exists, it will be overwritten".format(check_path))
+    if ktype in ("ECDSA", "EC"):
+        LOGGER.info("Chose SECP256R1 for generic EC keypair")
+        ktype = "SECP256R1"
     ckp: Optional[KPTYPE] = None
     if ktype == "RSA":
         LOGGER.info("Generating {} keypair of size {}, this will take a moment".format(ktype, ksize))
@@ -66,6 +69,9 @@ def create_keypair(privkeypath: Path, pubkeypath: Path, ktype: str = "RSA", ksiz
     elif ktype == "ED25519":
         LOGGER.info("Generating {} keypair".format(ktype))
         ckp = ed25519.Ed25519PrivateKey.generate()
+    elif ktype in ("SECP256R1", "SECP384R1", "SECP521R1"):
+        LOGGER.info("Generating {} keypair".format(ktype))
+        ckp = ec.generate_private_key(getattr(ec, ktype)())
     else:
         raise NotImplementedError(f"Key type {ktype} not supported")
     LOGGER.info("Keygen done")
