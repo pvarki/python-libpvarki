@@ -23,6 +23,8 @@ LOGGER = logging.getLogger(__name__)
 
 # pylint: disable=W0621
 
+KTYPES = ("RSA", "ED25519", "SECP256R1", "SECP384R1", "SECP521R1")
+
 
 def test_resolve_filepaths(tmp_path: Path) -> None:
     """Test the helper"""
@@ -63,7 +65,7 @@ def create_subdirs(datadir: Path) -> Tuple[Path, Path]:
     return privpath, pubpath
 
 
-@pytest.mark.parametrize("ktype", ("RSA", "ED25519"))
+@pytest.mark.parametrize("ktype", KTYPES)
 def test_keypair_create(tmp_path: Path, ktype: str) -> None:
     """Test normal create case"""
     privpath, pubpath = create_subdirs(tmp_path)
@@ -72,7 +74,7 @@ def test_keypair_create(tmp_path: Path, ktype: str) -> None:
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("ktype", ("RSA", "ED25519"))
+@pytest.mark.parametrize("ktype", KTYPES)
 async def test_keypair_create_async(tmp_path: Path, ktype: str) -> None:
     """Test the async wrapper"""
     privpath, pubpath = create_subdirs(tmp_path)
@@ -80,7 +82,7 @@ async def test_keypair_create_async(tmp_path: Path, ktype: str) -> None:
     check_keypair(ckp, privpath, pubpath)
 
 
-@pytest_asyncio.fixture(params=["RSA", "ED25519"])
+@pytest_asyncio.fixture(params=KTYPES)
 async def keypair(tmp_path: Path, request: pytest.FixtureRequest) -> AsyncGenerator[Tuple[KPTYPE, Path, Path], None]:
     """Fixture to create keypair"""
     privpath, pubpath = create_subdirs(tmp_path)
